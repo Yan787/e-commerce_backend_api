@@ -1,19 +1,19 @@
 import { Router } from 'express';
 import { validateBody, validateParams } from '../../shared/middlewares/validate.middleware.js';
 import { createProductSchema, productParamsSchema, updateProductSchema } from './products.schema.js';
-import {
-  createProduct,
-  deleteProduct,
-  getProduct,
-  listProducts,
-  updateProduct,
-} from './products.controller.js';
+import { createProductsController } from './products.controller.js';
+import type { ProductsService } from './products.service.js';
 
-export const productsRouter = Router();
-const validateProductId = validateParams(productParamsSchema);
+export function createProductsRouter(service: ProductsService) {
+  const router = Router();
+  const controller = createProductsController(service);
+  const validateProductId = validateParams(productParamsSchema);
 
-productsRouter.get('/', listProducts);
-productsRouter.get('/:id', validateProductId, getProduct);
-productsRouter.post('/', validateBody(createProductSchema), createProduct);
-productsRouter.patch('/:id', validateProductId, validateBody(updateProductSchema), updateProduct);
-productsRouter.delete('/:id', validateProductId, deleteProduct);
+  router.get('/', controller.listProducts);
+  router.get('/:id', validateProductId, controller.getProduct);
+  router.post('/', validateBody(createProductSchema), controller.createProduct);
+  router.patch('/:id', validateProductId, validateBody(updateProductSchema), controller.updateProduct);
+  router.delete('/:id', validateProductId, controller.deleteProduct);
+
+  return router;
+}

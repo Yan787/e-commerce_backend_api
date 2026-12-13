@@ -1,27 +1,40 @@
 import { ProductNotFoundError } from './products.errors.js';
-import * as productsRepository from './products.repository.js';
-import type { CreateProductInput, UpdateProductInput } from './products.schema.js';
+import type { CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
 
-export function listProducts() {
-  return productsRepository.findAll();
+export interface ProductsRepository {
+  findAll(): Product[];
+  findById(id: string): Product | undefined;
+  create(input: CreateProductInput): Product;
+  updateById(id: string, input: UpdateProductInput): Product | undefined;
+  deleteById(id: string): boolean;
 }
 
-export function createProduct(input: CreateProductInput) {
-  return productsRepository.create(input);
+export function createProductsService(repository: ProductsRepository) {
+  function listProducts() {
+    return repository.findAll();
+  }
+
+  function getProduct(id: string) {
+    const product = repository.findById(id);
+    if (!product) throw new ProductNotFoundError();
+    return product;
+  }
+
+  function createProduct(input: CreateProductInput) {
+    return repository.create(input);
+  }
+
+  function updateProduct(id: string, input: UpdateProductInput) {
+    const product = repository.updateById(id, input);
+    if (!product) throw new ProductNotFoundError();
+    return product;
+  }
+
+  function deleteProduct(id: string) {
+    if (!repository.deleteById(id)) throw new ProductNotFoundError();
+  }
+
+  return { listProducts, getProduct, createProduct, updateProduct, deleteProduct };
 }
 
-export function getProduct(id: string) {
-  const product = productsRepository.findById(id);
-  if (!product) throw new ProductNotFoundError();
-  return product;
-}
-
-export function updateProduct(id: string, input: UpdateProductInput) {
-  const product = productsRepository.updateById(id, input);
-  if (!product) throw new ProductNotFoundError();
-  return product;
-}
-
-export function deleteProduct(id: string) {
-  if (!productsRepository.deleteById(id)) throw new ProductNotFoundError();
-}
+export type ProductsService = ReturnType<typeof createProductsService>;
