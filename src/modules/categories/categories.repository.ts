@@ -11,6 +11,18 @@ export function findById(id: string): Category | undefined {
   return structuredClone(categories.get(id));
 }
 
+function nameKey(name: string): string {
+  return name.trim().normalize('NFC').toLowerCase();
+}
+
+export function isNameTaken(name: string, excludeId?: string): boolean {
+  const key = nameKey(name);
+  for (const category of categories.values()) {
+    if (category.id !== excludeId && nameKey(category.name) === key) return true;
+  }
+  return false;
+}
+
 export function create(input: CreateCategoryInput): Category {
   const now = new Date();
   const category: Category = {

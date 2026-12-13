@@ -1,10 +1,16 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import { ConflictError } from '../errors/conflict.error.js';
 import { NotFoundError } from '../errors/not-found.error.js';
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, next) => {
   if (response.headersSent) {
     next(error);
+    return;
+  }
+
+  if (error instanceof ConflictError) {
+    response.status(409).json({ error: { code: error.code } });
     return;
   }
 
