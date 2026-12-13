@@ -4,11 +4,11 @@ import type { CreateProductInput, Product, UpdateProductInput } from './products
 const products: Product[] = [];
 
 export function findAll(): Product[] {
-  return [...products];
+  return structuredClone(products);
 }
 
 export function findById(id: string): Product | undefined {
-  return products.find((product) => product.id === id);
+  return structuredClone(products.find((product) => product.id === id));
 }
 
 export function updateById(id: string, input: UpdateProductInput): Product | undefined {
@@ -25,7 +25,7 @@ export function updateById(id: string, input: UpdateProductInput): Product | und
     updatedAt: new Date(),
   };
   products[index] = updated;
-  return updated;
+  return structuredClone(updated);
 }
 
 export function deleteById(id: string): boolean {
@@ -46,7 +46,7 @@ export function create(input: CreateProductInput): Product {
   };
 
   products.push(product);
-  return product;
+  return structuredClone(product);
 }
 
 create({

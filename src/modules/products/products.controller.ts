@@ -1,70 +1,33 @@
-import type { RequestHandler, Response } from 'express';
-import type { ZodError } from 'zod';
-import { createProductSchema, productIdSchema, updateProductSchema } from './products.schema.js';
+import type { RequestHandler } from 'express';
+import type { CreateProductInput, ProductParams, UpdateProductInput } from './products.schema.js';
 import * as productsService from './products.service.js';
 
-type ProductIdHandler = RequestHandler<{ id: string }, unknown, unknown>;
-
-function sendValidationError(response: Response, error: ZodError, prefix: string[] = []) {
-  response.status(400).json({
-    error: {
-      code: 'VALIDATION_ERROR',
-      issues: error.issues.map(({ path, message }) => ({ path: [...prefix, ...path], message })),
-    },
-  });
-}
-
-function sendNotFound(response: Response) {
-  response.status(404).json({ error: { code: 'NOT_FOUND' } });
-}
+type ProductIdHandler<Body = unknown> = RequestHandler<ProductParams, unknown, Body>;
+type CreateProductHandler = RequestHandler<Record<string, never>, unknown, CreateProductInput>;
 
 export const listProducts: RequestHandler = (_request, response) => {
   response.status(200).json(productsService.listProducts());
 };
 
-export const createProduct: RequestHandler<Record<string, never>, unknown, unknown> = (
-  request,
-  response,
-) => {
-  const result = createProductSchema.safeParse(request.body);
-
-  if (!result.success) {
-    sendValidationError(response, result.error);
-    return;
-  }
-
-  const product = productsService.createProduct(result.data);
-  response.status(201).json(product);
-};
-
 export const getProduct: ProductIdHandler = (request, response) => {
-  const id = productIdSchema.safeParse(request.params.id);
-  if (!id.success) return sendValidationError(response, id.error, ['id']);
-
-  const product = productsService.getProduct(id.data);
-  if (!product) return sendNotFound(response);
+  const product = productsService.getProduct(request.params.id);
 
   response.status(200).json(product);
 };
 
-export const updateProduct: ProductIdHandler = (request, response) => {
-  const id = productIdSchema.safeParse(request.params.id);
-  if (!id.success) return sendValidationError(response, id.error, ['id']);
+export const createProduct: CreateProductHandler = (request, response) => {
+  const product = productsService.createProduct(request.body);
+  response.status(201).json(product);
+};
 
-  const input = updateProductSchema.safeParse(request.body);
-  if (!input.success) return sendValidationError(response, input.error);
-
-  const product = productsService.updateProduct(id.data, input.data);
-  if (!product) return sendNotFound(response);
+export const updateProduct: ProductIdHandler<UpdateProductInput> = (request, response) => {
+  const product = productsService.updateProduct(request.params.id, request.body);
 
   response.status(200).json(product);
 };
 
 export const deleteProduct: ProductIdHandler = (request, response) => {
-  const id = productIdSchema.safeParse(request.params.id);
-  if (!id.success) return sendValidationError(response, id.error, ['id']);
-
-  if (!productsService.deleteProduct(id.data)) return sendNotFound(response);
+  productsService.deleteProduct(request.params.id);
 
   response.status(204).end();
 };

@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
 export const createProductSchema = z.strictObject({
-  name: z.string().trim().min(1),
-  description: z.string().trim().min(1),
-  price: z.int().nonnegative(),
-  quantity: z.int().nonnegative(),
+  name: z.string().trim().min(1).max(150),
+  description: z.string().trim().min(1).max(3000),
+  price: z.int().nonnegative().max(100_000_000),
+  quantity: z.int().nonnegative().max(1_000_000),
 });
 
 export const productIdSchema = z.uuid();
+export const productParamsSchema = z.object({ id: productIdSchema });
 
 export const updateProductSchema = createProductSchema.partial().refine(
   (input) => Object.values(input).some((value) => value !== undefined),
@@ -21,5 +22,6 @@ export const productSchema = createProductSchema.extend({
 });
 
 export type CreateProductInput = z.infer<typeof createProductSchema>;
+export type ProductParams = z.infer<typeof productParamsSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 export type Product = z.infer<typeof productSchema>;

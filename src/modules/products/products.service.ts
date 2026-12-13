@@ -1,3 +1,4 @@
+import { ProductNotFoundError } from './products.errors.js';
 import * as productsRepository from './products.repository.js';
 import type { CreateProductInput, UpdateProductInput } from './products.schema.js';
 
@@ -10,13 +11,17 @@ export function createProduct(input: CreateProductInput) {
 }
 
 export function getProduct(id: string) {
-  return productsRepository.findById(id);
+  const product = productsRepository.findById(id);
+  if (!product) throw new ProductNotFoundError();
+  return product;
 }
 
 export function updateProduct(id: string, input: UpdateProductInput) {
-  return productsRepository.updateById(id, input);
+  const product = productsRepository.updateById(id, input);
+  if (!product) throw new ProductNotFoundError();
+  return product;
 }
 
 export function deleteProduct(id: string) {
-  return productsRepository.deleteById(id);
+  if (!productsRepository.deleteById(id)) throw new ProductNotFoundError();
 }
