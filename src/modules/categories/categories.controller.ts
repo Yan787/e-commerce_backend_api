@@ -1,5 +1,6 @@
+import { sendPage } from '../../shared/list.js';
 import type { RequestHandler } from 'express';
-import type { CategoryParams, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
+import type { CategoryQuery, CategoryParams, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
 import type { CategoriesService } from './categories.service.js';
 
 type CategoryIdHandler<Body = unknown> = RequestHandler<CategoryParams, unknown, Body>;
@@ -7,7 +8,8 @@ type CreateCategoryHandler = RequestHandler<Record<string, never>, unknown, Crea
 
 export function createCategoriesController(categoriesService: CategoriesService) {
   const listCategories: RequestHandler = (_request, response) => {
-    response.status(200).json(categoriesService.listCategories());
+    const query: CategoryQuery = response.locals.query;
+    sendPage(response, categoriesService.listCategories(query));
   };
 
   const getCategory: CategoryIdHandler = (request, response) => {

@@ -9,3 +9,14 @@ export function readPort(): number {
   }
   return result.data;
 }
+
+export function readCorsOrigins(): string[] {
+  const origins = process.env.CORS_ORIGINS ?? 'http://localhost:5173,http://localhost:3000';
+  return origins.split(',').map((value) => {
+    const url = new URL(value.trim());
+    if (!['http:', 'https:'].includes(url.protocol) || url.origin !== value.trim().replace(/\/$/, '')) {
+      throw new Error('CORS_ORIGINS must contain comma-separated HTTP or HTTPS origins');
+    }
+    return url.origin;
+  });
+}

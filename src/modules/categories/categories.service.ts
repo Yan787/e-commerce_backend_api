@@ -1,8 +1,9 @@
+import type { Page } from '../../shared/list.js';
 import { CategoryNameConflictError, CategoryNotFoundError } from './categories.errors.js';
-import type { Category, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
+import type { CategoryQuery, Category, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
 
 export interface CategoriesRepository {
-  findAll(): Category[];
+  findAll(query: CategoryQuery): Page<Category>;
   findById(id: string): Category | undefined;
   isNameTaken(name: string, excludeId?: string): boolean;
   create(input: CreateCategoryInput): Category;
@@ -15,8 +16,8 @@ export function createCategoriesService(repository: CategoriesRepository) {
     if (repository.isNameTaken(name, excludeId)) throw new CategoryNameConflictError();
   }
 
-  function listCategories() {
-    return repository.findAll();
+  function listCategories(query: CategoryQuery) {
+    return repository.findAll(query);
   }
 
   function getCategory(id: string) {

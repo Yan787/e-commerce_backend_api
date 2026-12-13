@@ -1,10 +1,12 @@
+import { selectPage, type Page } from '../../shared/list.js';
 import { randomUUID } from 'node:crypto';
-import type { Category, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
+import type { CategoryQuery, Category, CreateCategoryInput, UpdateCategoryInput } from './categories.schema.js';
 
 const categories = new Map<string, Category>();
 
-export function findAll(): Category[] {
-  return structuredClone([...categories.values()]);
+export function findAll(query: CategoryQuery): Page<Category> {
+  const items = [...categories.values()];
+  return selectPage(items, query, (item) => item[query.sortBy]);
 }
 
 export function findById(id: string): Category | undefined {

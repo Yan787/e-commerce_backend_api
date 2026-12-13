@@ -1,4 +1,8 @@
+import cors from 'cors';
 import express from 'express';
+import { readCorsOrigins } from './config/env.js';
+import { paginationHeaders } from './shared/list.js';
+import { apiRateLimit } from './shared/middlewares/rate-limit.middleware.js';
 import * as categoriesRepository from './modules/categories/categories.repository.js';
 import { createCategoriesRouter } from './modules/categories/categories.routes.js';
 import { createCategoriesService } from './modules/categories/categories.service.js';
@@ -12,6 +16,12 @@ const app = express();
 const categoriesService = createCategoriesService(categoriesRepository);
 const productsService = createProductsService(productsRepository);
 
+app.use('/api', cors({
+  origin: readCorsOrigins(),
+  methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  exposedHeaders: [...paginationHeaders, 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
+}));
+app.use('/api', apiRateLimit);
 app.use(express.json({ limit: '16kb' }));
 app.use('/api/products', createProductsRouter(productsService));
 app.use('/api/categories', createCategoriesRouter(categoriesService));

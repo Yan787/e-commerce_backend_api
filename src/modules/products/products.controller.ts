@@ -1,5 +1,6 @@
+import { sendPage } from '../../shared/list.js';
 import type { RequestHandler } from 'express';
-import type { CreateProductInput, ProductParams, UpdateProductInput } from './products.schema.js';
+import type { ProductQuery, CreateProductInput, ProductParams, UpdateProductInput } from './products.schema.js';
 import type { ProductsService } from './products.service.js';
 
 type ProductIdHandler<Body = unknown> = RequestHandler<ProductParams, unknown, Body>;
@@ -7,7 +8,8 @@ type CreateProductHandler = RequestHandler<Record<string, never>, unknown, Creat
 
 export function createProductsController(productsService: ProductsService) {
   const listProducts: RequestHandler = (_request, response) => {
-    response.status(200).json(productsService.listProducts());
+    const query: ProductQuery = response.locals.query;
+    sendPage(response, productsService.listProducts(query));
   };
 
   const getProduct: ProductIdHandler = (request, response) => {

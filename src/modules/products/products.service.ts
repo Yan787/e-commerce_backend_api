@@ -1,8 +1,9 @@
+import type { Page } from '../../shared/list.js';
 import { ProductNotFoundError } from './products.errors.js';
-import type { CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
+import type { ProductQuery, CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
 
 export interface ProductsRepository {
-  findAll(): Product[];
+  findAll(query: ProductQuery): Page<Product>;
   findById(id: string): Product | undefined;
   create(input: CreateProductInput): Product;
   updateById(id: string, input: UpdateProductInput): Product | undefined;
@@ -10,8 +11,8 @@ export interface ProductsRepository {
 }
 
 export function createProductsService(repository: ProductsRepository) {
-  function listProducts() {
-    return repository.findAll();
+  function listProducts(query: ProductQuery) {
+    return repository.findAll(query);
   }
 
   function getProduct(id: string) {

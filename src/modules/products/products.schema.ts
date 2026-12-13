@@ -1,4 +1,17 @@
 import { z } from 'zod';
+import { integerQuery, listQuerySchema } from '../../shared/list.js';
+
+export const productQuerySchema = listQuerySchema.extend({
+  sortBy: z.enum(['name', 'createdAt', 'updatedAt', 'price', 'quantity']).default('createdAt'),
+  minPrice: integerQuery.pipe(z.number().max(100_000_000)).optional(),
+  maxPrice: integerQuery.pipe(z.number().max(100_000_000)).optional(),
+  inStock: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+}).refine(
+  ({ minPrice, maxPrice }) => minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+  { path: ['maxPrice'], message: 'maxPrice must be at least minPrice' },
+);
+
+export type ProductQuery = z.infer<typeof productQuerySchema>;
 
 export const createProductSchema = z.strictObject({
   name: z.string().trim().min(1).max(150),

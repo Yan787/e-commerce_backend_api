@@ -14,3 +14,10 @@ export function validateParams(schema: z.ZodType<Record<string, string>>): Reque
     next();
   };
 }
+
+export function validateQuery(schema: z.ZodType): RequestHandler {
+  return (request, response, next) => {
+    response.locals.query = schema.parse(request.query);
+    next();
+  };
+}

@@ -1,0 +1,9 @@
+import { rateLimit } from 'express-rate-limit';
+
+export const apiRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 100,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMIT_EXCEEDED' } },
+});

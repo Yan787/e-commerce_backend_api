@@ -1,10 +1,16 @@
+import { selectPage, type Page } from '../../shared/list.js';
 import { randomUUID } from 'node:crypto';
-import type { CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
+import type { ProductQuery, CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
 
 const products = new Map<string, Product>();
 
-export function findAll(): Product[] {
-  return structuredClone([...products.values()]);
+export function findAll(query: ProductQuery): Page<Product> {
+  const items = [...products.values()].filter((product) => {
+    if (query.minPrice !== undefined && product.price < query.minPrice) return false;
+    if (query.maxPrice !== undefined && product.price > query.maxPrice) return false;
+    return query.inStock === undefined || (product.quantity > 0) === query.inStock;
+  });
+  return selectPage(items, query, (item) => item[query.sortBy]);
 }
 
 export function findById(id: string): Product | undefined {

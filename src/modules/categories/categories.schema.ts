@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { listQuerySchema } from '../../shared/list.js';
+
+export const categoryQuerySchema = listQuerySchema;
+export type CategoryQuery = z.infer<typeof categoryQuerySchema>;
 
 export const categoryParamsSchema = z.object({ id: z.uuid() });
 
