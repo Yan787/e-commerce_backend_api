@@ -1,19 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import type { CreateProductInput, Product, UpdateProductInput } from './products.schema.js';
 
-const products: Product[] = [];
+const products = new Map<string, Product>();
 
 export function findAll(): Product[] {
-  return structuredClone(products);
+  return structuredClone([...products.values()]);
 }
 
 export function findById(id: string): Product | undefined {
-  return structuredClone(products.find((product) => product.id === id));
+  return structuredClone(products.get(id));
 }
 
 export function updateById(id: string, input: UpdateProductInput): Product | undefined {
-  const index = products.findIndex((product) => product.id === id);
-  const current = products[index];
+  const current = products.get(id);
   if (!current) return undefined;
 
   const updated: Product = {
@@ -24,16 +23,12 @@ export function updateById(id: string, input: UpdateProductInput): Product | und
     quantity: input.quantity ?? current.quantity,
     updatedAt: new Date(),
   };
-  products[index] = updated;
+  products.set(id, updated);
   return structuredClone(updated);
 }
 
 export function deleteById(id: string): boolean {
-  const index = products.findIndex((product) => product.id === id);
-  if (index === -1) return false;
-
-  products.splice(index, 1);
-  return true;
+  return products.delete(id);
 }
 
 export function create(input: CreateProductInput): Product {
@@ -45,7 +40,7 @@ export function create(input: CreateProductInput): Product {
     updatedAt: now,
   };
 
-  products.push(product);
+  products.set(product.id, product);
   return structuredClone(product);
 }
 
